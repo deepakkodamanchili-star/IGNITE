@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #FAF9F6;
+  --surface: #FFFFFF;
+  --ink: #18181B;
+  --ink-muted: #52525B;
+  --border: #E4E4E7;
+  --accent: #3730A3;
+  --accent-hover: #312E81;
+  --accent-soft: #EEF2FF;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-serif {
+    font-family: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+  }
+}

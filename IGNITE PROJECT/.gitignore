@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.*
+
+# Clerk local state
+.clerk/
+
+# Nested cloned skill repositories
+.agent/skills/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

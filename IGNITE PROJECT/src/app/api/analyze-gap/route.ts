@@ -114,6 +114,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       saturationScore,
       saturationReason:
         typeof parsed.saturationReason === "string" ? parsed.saturationReason : "",
+      papersAnalyzed: paperList.length,
+      collectionLimits:
+        typeof parsed.collectionLimits === "string" && parsed.collectionLimits.trim()
+          ? parsed.collectionLimits.trim()
+          : `Based solely on ${paperList.length} supplied paper${paperList.length === 1 ? "" : "s"}. May omit paywalled, non-indexed, or more recent studies.`,
       suggestedQuestions: Array.isArray(parsed.suggestedQuestions)
         ? parsed.suggestedQuestions.filter(isSuggestedQuestion)
         : [],

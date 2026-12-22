@@ -65,6 +65,8 @@ export default function GapScoper() {
   const [suggestedQuestions, setSuggestedQuestions] = useState<
     SuggestedQuestion[]
   >([]);
+  const [papersAnalyzed, setPapersAnalyzed] = useState<number | null>(null);
+  const [collectionLimits, setCollectionLimits] = useState<string>("");
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [kgAddingIds, setKgAddingIds] = useState<Record<string, boolean>>({});
   const [kgAddedTitles, setKgAddedTitles] = useState<Set<string>>(() => new Set());
@@ -256,6 +258,16 @@ export default function GapScoper() {
         Array.isArray(result.suggestedQuestions)
           ? result.suggestedQuestions
           : []
+      );
+      setPapersAnalyzed(
+        typeof result.papersAnalyzed === "number"
+          ? result.papersAnalyzed
+          : activePapers.length
+      );
+      setCollectionLimits(
+        typeof result.collectionLimits === "string" && result.collectionLimits.trim()
+          ? result.collectionLimits.trim()
+          : `Based solely on ${activePapers.length} supplied paper${activePapers.length === 1 ? "" : "s"}. May omit paywalled, non-indexed, or more recent studies.`
       );
       updateProject({
         topic: topicToAnalyze,
@@ -463,7 +475,7 @@ export default function GapScoper() {
                       <div className="space-y-2 border-t border-[#E4E4E7] pt-3 text-xs leading-relaxed text-[#52525B]">
                         <p>
                           <span className="font-medium text-[#18181B]">
-                            Gap:
+                            Underrepresented area:
                           </span>{" "}
                           {item.gapIdentified}
                         </p>
@@ -473,6 +485,17 @@ export default function GapScoper() {
                           </span>{" "}
                           {item.feasibilityNote}
                         </p>
+                        <div className="rounded-md border border-amber-200 bg-amber-50 p-2 text-[11px] leading-snug text-amber-900">
+                          <p className="font-medium">
+                            Based on {papersAnalyzed ?? activePapers.length} analysed paper
+                            {(papersAnalyzed ?? activePapers.length) === 1 ? "" : "s"} ·
+                            Not a scientifically validated discovery.
+                          </p>
+                          <p className="mt-0.5 text-amber-800">
+                            {collectionLimits ||
+                              "Reflects only the supplied paper collection; missing venues, paywalled papers, or newer studies may change this."}
+                          </p>
+                        </div>
                       </div>
                     </div>
                     <button

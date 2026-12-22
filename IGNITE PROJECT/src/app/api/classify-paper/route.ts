@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findDuplicatePaper } from "@/lib/deduplicate";
+import {
+  denseCosine,
+  getDocumentEmbeddings,
+  getQueryEmbedding,
+} from "@/lib/embeddings";
 import { KNOWLEDGE_DOMAINS } from "@/lib/knowledgeBase";
 
 const STOP_WORDS = new Set([
@@ -229,16 +234,34 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     };
 
     const queryVec = toTfIdf(buildTf(queryDoc));
-    const scored = corpusEntries
-      .map((entry, idx) => {
-        const sim = cosineSimilarity(queryVec, toTfIdf(corpusTfs[idx]));
-        return {
+    const tfidfScored = corpusEntries.map((entry, idx) => {
+      const sim = cosineSimilarity(queryVec, toTfIdf(corpusTfs[idx]));
+      return {
+        ...entry,
+        score: sim.score,
+        sharedTerms: sim.sharedTerms,
+      };
+    });
+
+    // Prefer neural embeddings (BAAI/bge-base-en-v1.5) when embedding_api.py is running.
+    let engine = "TF-IDF Vectorizer + Cosine Similarity Nearest-Centroid Classifier";
+    let scored = [...tfidfScored].sort((a, b) => b.score - a.score);
+
+    const [queryEmb, docEmbs] = await Promise.all([
+      getQueryEmbedding(queryDoc),
+      getDocumentEmbeddings(corpusEntries.map((e) => e.text)),
+    ]);
+
+    if (queryEmb && docEmbs && docEmbs.embeddings.length === corpusEntries.length) {
+      engine = `${queryEmb.model} (Neural Embeddings API)`;
+      scored = corpusEntries
+        .map((entry, idx) => ({
           ...entry,
-          score: sim.score,
-          sharedTerms: sim.sharedTerms,
-        };
-      })
-      .sort((a, b) => b.score - a.score);
+          score: denseCosine(queryEmb.embedding, docEmbs.embeddings[idx]),
+          sharedTerms: tfidfScored[idx].sharedTerms,
+        }))
+        .sort((a, b) => b.score - a.score);
+    }
 
     const best = scored[0];
     const similarSubdomains = scored
@@ -255,7 +278,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }));
 
     return NextResponse.json({
-      engine: "TF-IDF Vectorizer + Cosine Similarity Nearest-Centroid Classifier",
+      engine,
       paper: {
         id: `custom:${Date.now()}`,
         title,

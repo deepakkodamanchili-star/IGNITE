@@ -1,14 +1,50 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --canvas: #FAF9F6;
   --surface: #FFFFFF;
-  --ink: #18181B;
-  --ink-muted: #52525B;
-  --border: #E4E4E7;
-  --accent: #3730A3;
-  --accent-hover: #312E81;
-  --accent-soft: #EEF2FF;
+  --ink: #3D5A45;
+  --ink-muted: #4F6F58;
+  --border: #D4D4D8;
+  --accent: #2F4836;
+  --accent-hover: #213427;
+  --accent-soft: #E9F0EA;
+}
+
+/* Light mode: legible academic sage green */
+html:not(.dark) .text-\[\#18181B\],
+html:not(.dark) .text-slate-900,
+html:not(.dark) .text-slate-800 {
+  color: #3D5A45;
+}
+
+html:not(.dark) .text-\[\#52525B\],
+html:not(.dark) .text-\[\#52525B\]\/70,
+html:not(.dark) .text-slate-700,
+html:not(.dark) .text-slate-600,
+html:not(.dark) .text-slate-500 {
+  color: #4F6F58;
+}
+
+html:not(.dark) .text-slate-400 {
+  color: #5C7C65;
+}
+
+html:not(.dark) .text-\[\#3730A3\] {
+  color: #2F4836;
+}
+
+html.dark {
+  --canvas: #0F0F12;
+  --surface: #18181B;
+  --ink: #A3C1AA;
+  --ink-muted: #84A58C;
+  --border: #27272A;
+  --accent: #A3C1AA;
+  --accent-hover: #C2D8C7;
+  --accent-soft: #1E2A22;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -16,7 +52,8 @@
   body {
     background-color: var(--canvas);
     color: var(--ink);
-    font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 12pt;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -24,6 +61,97 @@
   h2,
   h3,
   .font-serif {
-    font-family: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    letter-spacing: -0.01em;
   }
+}
+
+/* Automatic dark palette mapping for ScholarIDE surface/ink/border tokens */
+html.dark .bg-\[\#FAF9F6\],
+html.dark .bg-\[\#FAF9F6\]\/60 {
+  background-color: #0F0F12;
+}
+
+html.dark .bg-\[\#FFFFFF\],
+html.dark .bg-white {
+  background-color: #18181B;
+}
+
+html.dark .bg-\[\#EEF2FF\] {
+  background-color: #1E1B4B;
+}
+
+html.dark .text-\[\#18181B\] {
+  color: #A3C1AA;
+}
+
+html.dark .text-\[\#52525B\] {
+  color: #84A58C;
+}
+
+html.dark .text-\[\#3730A3\] {
+  color: #B7D1BD;
+}
+
+html.dark .border-\[\#E4E4E7\],
+html.dark .border-\[\#D4D4D8\] {
+  border-color: #27272A;
+}
+
+html.dark .border-\[\#3730A3\]\/20,
+html.dark .border-\[\#3730A3\]\/25,
+html.dark .border-\[\#3730A3\]\/30 {
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+html.dark .text-emerald-800,
+html.dark .text-emerald-900,
+html.dark .text-emerald-700 {
+  color: #6EE7B7;
+}
+html.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #FCD34D;
+}
+html.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-red-50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+html.dark .text-rose-800,
+html.dark .text-red-700 {
+  color: #FDA4AF;
+}
+html.dark .border-rose-200,
+html.dark .border-red-200 {
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #121216;
+  color: #F4F4F5;
+  border-color: #27272A;
+}
+
+html.dark .hover\:bg-\[\#FAF9F6\]:hover {
+  background-color: #222227;
+}
+
+html.dark .hover\:bg-\[\#EEF2FF\]:hover {
+  background-color: #272262;
 }

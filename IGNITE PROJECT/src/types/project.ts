@@ -1,8 +1,11 @@
 export interface PaperMatrix {
   methodology: string;
+  datasets?: string;
   sampleSize: string;
   keyFinding: string;
+  conclusions?: string;
   limitations: string;
+  supportingPassages?: string[];
 }
 
 export interface Paper {
@@ -55,6 +58,8 @@ export interface SuggestedQuestion {
 export interface GapAnalysisResult {
   saturationScore: "Low" | "Moderate" | "High";
   saturationReason: string;
+  papersAnalyzed?: number;
+  collectionLimits?: string;
   suggestedQuestions: SuggestedQuestion[];
 }
 
@@ -63,9 +68,12 @@ export interface MatrixExtractionResult {
   rows: Array<{
     paperId: string;
     methodology: string;
+    datasets?: string;
     sampleSize: string;
     keyFinding: string;
+    conclusions?: string;
     limitations: string;
+    supportingPassages?: string[];
   }>;
 }
 

@@ -5,11 +5,12 @@ import Link from "next/link";
 import { Show, UserButton } from "@clerk/nextjs";
 import {
   AlertCircle,
-  BookOpen,
   CheckCircle2,
   HardDrive,
   Loader2,
   Lock,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { useProject } from "@/context/ProjectContext";
 
@@ -22,6 +23,22 @@ export function Header({ clerkEnabled }: HeaderProps) {
     useProject();
   const [isEditingTopic, setIsEditingTopic] = useState(false);
   const [topicDraft, setTopicDraft] = useState(project.topic);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  function toggleTheme() {
+    const next = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", next);
+    setIsDark(next);
+    try {
+      window.localStorage.setItem("scholaride_theme", next ? "dark" : "light");
+    } catch {
+      // Ignore storage errors.
+    }
+  }
 
   useEffect(() => {
     setTopicDraft(project.topic);
@@ -41,9 +58,11 @@ export function Header({ clerkEnabled }: HeaderProps) {
         {/* Left: Wordmark + Editable Topic */}
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex shrink-0 items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[#3730A3]/20 bg-[#EEF2FF] text-[#3730A3]">
-              <BookOpen className="h-4 w-4" strokeWidth={1.8} />
-            </span>
+            <img
+              src="/logo.jpg"
+              alt="ScholarIDE"
+              className="h-9 w-9 rounded-md border border-[#E4E4E7] bg-white object-contain p-0.5"
+            />
             <span className="font-serif text-lg font-semibold tracking-tight text-[#18181B]">
               ScholarIDE
             </span>
@@ -98,6 +117,20 @@ export function Header({ clerkEnabled }: HeaderProps) {
         {/* Right: Status, Sample Button, Auth Control */}
         <div className="flex shrink-0 items-center gap-2.5">
           <SaveIndicator saveStatus={saveStatus} />
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#E4E4E7] bg-[#FFFFFF] text-[#52525B] transition-colors hover:border-[#3730A3]/40 hover:bg-[#EEF2FF] hover:text-[#3730A3]"
+          >
+            {isDark ? (
+              <Sun className="h-4 w-4" strokeWidth={1.8} />
+            ) : (
+              <Moon className="h-4 w-4" strokeWidth={1.8} />
+            )}
+          </button>
 
           <button
             type="button"

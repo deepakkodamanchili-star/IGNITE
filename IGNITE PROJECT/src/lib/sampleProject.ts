@@ -25,12 +25,20 @@ export const SAMPLE_PROJECT: ProjectState = {
       matrix: {
         methodology:
           "Deep Q-Network (DQN) reinforcement learning with composite reward function, LIME/SHAP interpretability, and sensitivity analysis.",
+        datasets:
+          "8 macro-level and 5 micro-level farm state variables; simulated farmer-level case data (no external public dataset named).",
         sampleSize:
           "1 farmer-level case analysis; 40 training episodes (broader farm sample size not reported in abstract).",
         keyFinding:
           "Model converged to average reward 203.85 (loss 0.557); dominant action drove 71.5% of outcomes. Risk preference, livestock health, financial status, and cost were top determinants.",
+        conclusions:
+          "DRL can provide precise decision support for smallholder beef cattle farmers, improving resource allocation, management priorities, and overall production resilience.",
         limitations:
           "Single farmer-level case analysis reported in abstract; multi-farm longitudinal validation is not reported.",
+        supportingPassages: [
+          "after 40 training episodes, the model achieved an average reward of 203.85, while the average loss decreased to 0.557",
+          "These findings confirm that DRL can provide precise decision support for farmers, thereby enhancing resource allocation, management priorities, and overall production resilience.",
+        ],
       },
     },
     {
@@ -55,11 +63,19 @@ export const SAMPLE_PROJECT: ProjectState = {
       matrix: {
         methodology:
           "Systematic literature review following PRISMA 2021 guidelines (2014–2025 literature).",
+        datasets:
+          "Corpus of 81 peer-reviewed studies (2014–2025) using environmental, remote-sensing, and soil predictors.",
         sampleSize: "81 peer-reviewed studies.",
         keyFinding:
           "Random Forest (49.4%), XGBoost (16.1%), and SVM (12.4%) dominate; hybrid deep-learning models perform best. Africa accounts for under 25% of studies.",
+        conclusions:
+          "Open-access agricultural data systems, hybrid explainable AI frameworks, and computational agronomy capacity building are needed to strengthen ML maize yield prediction.",
         limitations:
           "Data scarcity, limited model interpretability, and strong geographic imbalance across the reviewed literature.",
+        supportingPassages: [
+          "Random Forest (49.4%), XGBoost (16.1%), and Support Vector Machines (12.4%) were the most common algorithms",
+          "The findings underscore the challenges of data scarcity, limited interpretability, and geographical imbalance in the research, with Africa contributing less than 25% of the studies.",
+        ],
       },
     },
     {
@@ -76,11 +92,18 @@ export const SAMPLE_PROJECT: ProjectState = {
       source: "openalex",
       matrix: {
         methodology: "Critical narrative review of post-harvest and AI monitoring technologies.",
+        datasets: "Not specified in supplied text (narrative review).",
         sampleSize: "Not reported in abstract (narrative review).",
         keyFinding:
           "AI-powered monitoring, biosensors, and smart storage can reduce post-harvest spoilage (estimated at ~1/3 of global food) and improve supply chain efficiency.",
+        conclusions:
+          "Interdisciplinary cooperation, policy coordination, and technology transfer systems are essential to achieve global food and nutrition security through sustainable post-harvest management.",
         limitations:
           "Key unresolved gaps in scalability, cost-effectiveness, and deployment under low-resource smallholder conditions.",
+        supportingPassages: [
+          "it is estimated that about one third of all food generated in the world is lost or spoilt post-harvest",
+          "determines the main research gaps associated with scalability, cost-effectiveness, and implementation under low-resource conditions.",
+        ],
       },
     },
     {
@@ -97,11 +120,19 @@ export const SAMPLE_PROJECT: ProjectState = {
       matrix: {
         methodology:
           "Design-science case study constructing a layered architecture and closed-loop decision governance framework.",
+        datasets:
+          "Public project materials, policy context, and prior smart-agriculture literature (no production logs or labeled local image datasets).",
         sampleSize: "Not applicable / no user study or production logs available.",
         keyFinding:
           "Proposes a five-stage closed-loop architecture (sensing, analysis, planning, execution, feedback) plus a governance framework covering data provenance, model risk, and adoption risk.",
+        conclusions:
+          "Provides a structured framework to turn an AI agricultural prototype into an empirically testable, accountable, and localized decision-support platform for smallholder production.",
         limitations:
           "No measured field performance; lacks controlled user studies, production logs, and expert-labeled local image datasets.",
+        supportingPassages: [
+          "The study does not claim measured field performance because production logs, controlled user studies and expert-labeled local image datasets were not available",
+          "a structured research framework for transforming an AI agricultural prototype into an empirically testable, accountable and localized decision-support infrastructure",
+        ],
       },
     },
   ],

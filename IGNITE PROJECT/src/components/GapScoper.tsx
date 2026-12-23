@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useProject } from "@/context/ProjectContext";
+import { KNOWLEDGE_DOMAINS } from "@/lib/knowledgeBase";
 import type { GapAnalysisResult, Paper, SuggestedQuestion } from "@/types/project";
 
 function truncateAbstract(text: string, maxLength = 240): string {
@@ -68,6 +69,8 @@ export default function GapScoper() {
   const [papersAnalyzed, setPapersAnalyzed] = useState<number | null>(null);
   const [collectionLimits, setCollectionLimits] = useState<string>("");
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [kbDomain, setKbDomain] = useState<string>("all");
+  const [sourceLabel, setSourceLabel] = useState<string | null>(null);
   const [kgAddingIds, setKgAddingIds] = useState<Record<string, boolean>>({});
   const [kgAddedTitles, setKgAddedTitles] = useState<Set<string>>(() => new Set());
 
@@ -301,6 +304,87 @@ export default function GapScoper() {
     }
   };
 
+  const handleLoadKnowledgeBase = () => {
+    setSearchError(null);
+    setAnalysisError(null);
+
+    const selectedDomains =
+      kbDomain === "all"
+        ? KNOWLEDGE_DOMAINS
+        : KNOWLEDGE_DOMAINS.filter((d) => d.id === kbDomain);
+
+    const kbPapers: Paper[] = selectedDomains.flatMap((domain) =>
+      domain.subdomains.flatMap((sd) =>
+        sd.papers.map((kp) => ({
+          id: kp.doi ?? kp.url,
+          title: kp.title,
+          authors: kp.authors === "See article page" ? [kp.publisher] : [kp.authors],
+          year: kp.year,
+          ...(kp.doi ? { doi: kp.doi } : {}),
+          abstract: `Domain: ${domain.name} · Subdomain: ${sd.name} · Published by ${kp.publisher} (${kp.year}). Keywords: ${sd.keywords.join(", ")}.`,
+          openAccessUrl: kp.url,
+          source: kp.url.includes("arxiv.org")
+            ? ("arxiv" as const)
+            : kp.url.includes("pubmed") || kp.url.includes("pmc.ncbi")
+            ? ("pubmed" as const)
+            : ("crossref" as const),
+        }))
+      )
+    );
+
+    // Also include custom papers saved to Knowledge Graph (localStorage)
+    let customMatches: Paper[] = [];
+    try {
+      const raw = window.localStorage.getItem("scholaride_custom_kg_papers");
+      if (raw) {
+        const list = JSON.parse(raw) as Array<{
+          id: string;
+          title: string;
+          authors?: string;
+          year?: number;
+          doi?: string;
+          url?: string;
+          abstract?: string;
+          domainId?: string;
+          domainName?: string;
+          subdomainName?: string;
+        }>;
+        if (Array.isArray(list)) {
+          customMatches = list
+            .filter((item) => kbDomain === "all" || item.domainId === kbDomain)
+            .map((item) => ({
+              id: item.id,
+              title: item.title,
+              authors: [item.authors || "Added Resource"],
+              year: item.year || new Date().getFullYear(),
+              ...(item.doi ? { doi: item.doi } : {}),
+              abstract:
+                item.abstract ||
+                `Domain: ${item.domainName ?? "General"} · Subdomain: ${item.subdomainName ?? "Custom"}.`,
+              ...(item.url ? { openAccessUrl: item.url } : {}),
+              source: "upload" as const,
+            }));
+        }
+      }
+    } catch {
+      // Ignore storage errors.
+    }
+
+    const merged = [...customMatches, ...kbPapers];
+    const domainLabel =
+      kbDomain === "all"
+        ? "All Knowledge Base Domains"
+        : selectedDomains[0]?.name ?? "Knowledge Base";
+
+    setResults(merged);
+    setHasSearched(true);
+    setSourceLabel(`${domainLabel} (${merged.length} resources)`);
+    if (!query.trim()) {
+      setQuery(domainLabel);
+    }
+    updateProject({ topic: query.trim() || domainLabel });
+  };
+
   const toggleExpanded = (id: string) => {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -381,6 +465,42 @@ export default function GapScoper() {
             </button>
           </div>
         </form>
+
+        {/* Knowledge Base Source Option */}
+        <div className="mt-3 flex flex-col gap-2 border-t border-[#E4E4E7] pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
+            <Network className="h-3.5 w-3.5 text-[#3730A3]" />
+            <span className="font-medium text-[#18181B]">
+              Or scope gaps from Knowledge Base:
+            </span>
+            <select
+              value={kbDomain}
+              onChange={(event) => setKbDomain(event.target.value)}
+              aria-label="Knowledge Base domain"
+              className="rounded-md border border-[#E4E4E7] bg-[#FAF9F6] px-2.5 py-1.5 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none"
+            >
+              <option value="all">All Domains</option>
+              {KNOWLEDGE_DOMAINS.map((domain) => (
+                <option key={domain.id} value={domain.id}>
+                  {domain.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleLoadKnowledgeBase}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#3730A3]/30 bg-white px-3 py-1.5 text-xs font-medium text-[#3730A3] transition-colors hover:bg-[#EEF2FF]"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Load KB Resources
+            </button>
+          </div>
+          {sourceLabel && (
+            <span className="text-[11px] font-medium text-[#3730A3]">
+              Loaded: {sourceLabel}
+            </span>
+          )}
+        </div>
 
         {searchError && (
           <div

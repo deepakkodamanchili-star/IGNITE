@@ -19,8 +19,25 @@ function extractSectionExcerpt(
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().includes("multipart/form-data")) {
+    return NextResponse.json(
+      { error: "Send PDFs as multipart/form-data under the 'files' field." },
+      { status: 400 }
+    );
+  }
+
+  let formData: FormData;
   try {
-    const formData = await request.formData();
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid multipart/form-data payload." },
+      { status: 400 }
+    );
+  }
+
+  try {
     const files = formData
       .getAll("files")
       .filter((entry): entry is File => entry instanceof File);

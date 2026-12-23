@@ -7,6 +7,8 @@ export function getEmbeddingsApiUrl(): string {
   );
 }
 
+const NGROK_HEADERS = { "ngrok-skip-browser-warning": "true" };
+
 export async function getEmbeddingsHealth(): Promise<{
   available: boolean;
   url: string;
@@ -17,6 +19,7 @@ export async function getEmbeddingsHealth(): Promise<{
   const url = getEmbeddingsApiUrl();
   try {
     const res = await fetch(`${url}/health`, {
+      headers: NGROK_HEADERS,
       cache: "no-store",
       signal: AbortSignal.timeout(3000),
     });
@@ -50,7 +53,7 @@ export async function getDocumentEmbeddings(
   try {
     const res = await fetch(`${getEmbeddingsApiUrl()}/v1/embeddings`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...NGROK_HEADERS },
       body: JSON.stringify({ texts }),
       cache: "no-store",
       signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
@@ -81,7 +84,7 @@ export async function getQueryEmbedding(
   try {
     const res = await fetch(`${getEmbeddingsApiUrl()}/v1/embeddings/query`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...NGROK_HEADERS },
       body: JSON.stringify({ query }),
       cache: "no-store",
       signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
